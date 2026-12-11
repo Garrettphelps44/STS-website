@@ -19,6 +19,8 @@
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var POST_TIMEOUT_MS = 6000;
   var KIT_ENDPOINT = 'https://app.kit.com/forms/10318648/subscriptions';
+  var KIT_VISIT_ENDPOINT = 'https://app.convertkit.com/forms/10318648/visit';
+  var KIT_USER_KEY = 'ck_user_id'; // anonymous visitor id, same idea as Kit's own embed
 
   function getStoredEmail() {
     try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
@@ -33,6 +35,32 @@
       .join('&');
   }
 
+  function kitUserId() {
+    try {
+      var id = localStorage.getItem(KIT_USER_KEY);
+      if (!id) {
+        id = ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, function (c) {
+          return (c ^ (Math.random() * 16) >> c / 4).toString(16);
+        });
+        localStorage.setItem(KIT_USER_KEY, id);
+      }
+      return id;
+    } catch (e) { return ''; }
+  }
+
+  // Kit's embed pings /visit when a form is seen, then sends the same visitor id with the signup.
+  // Without it Kit can accept a signup (status "success") and still drop it.
+  function kitVisit() {
+    try {
+      fetch(KIT_VISIT_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CKJS-Version': '6' },
+        body: JSON.stringify({ host: document.location.href, referrer: document.referrer || '', search: document.location.search, token: '', user: kitUserId() })
+      }).catch(function () {});
+    } catch (e) { /* never block the page */ }
+  }
+  if (document.querySelector('a[data-gate-resource], form[data-signup-form]')) kitVisit();
+
   // POST to the Kit form. Resolves true/false, never rejects, never hangs past the timeout.
   // lead: { email, name, resource }. "resource" lands in a Kit custom field of that
   // name if one exists in the account; Kit ignores it otherwise.
@@ -46,6 +74,8 @@
         referrer: document.referrer || '',
         host: document.location.href,
         search: document.location.search,
+        token: '',
+        user: kitUserId(),
         ckjs_version: '6'
       };
       if (lead.name) data['fields[first_name]'] = lead.name;
