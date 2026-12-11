@@ -1,12 +1,15 @@
 /* STS email capture — vanilla JS, no dependencies.
  *
- * 1. Gated downloads: any <a data-gate-resource="..."> opens the capture modal
- *    the first time. After one capture (stored in localStorage) every gated link
- *    downloads instantly. Lead goes to Netlify form "free-resource-download".
- * 2. Inline signups: any <form data-signup-form> posts to its own Netlify form
- *    (form-name hidden input) and shows an inline success message.
+ * Every lead goes to the Kit (ConvertKit) form "8d42c56a35" (form id 10318648)
+ * through the same public endpoint Kit's own embed posts to. No API key is used.
  *
- * The download is never blocked: if the form post fails or hangs, the file
+ * 1. Gated downloads: any <a data-gate-resource="..."> opens the capture modal
+ *    the first time. After one successful capture (flag in localStorage) every
+ *    gated link downloads instantly.
+ * 2. Inline signups: any <form data-signup-form> posts to the same Kit form and
+ *    shows an inline success message.
+ *
+ * The download is never blocked: if the Kit post fails or hangs, the file
  * still downloads.
  */
 (function () {
@@ -14,7 +17,8 @@
 
   var STORAGE_KEY = 'sts_lead_email';
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  var POST_TIMEOUT_MS = 4000;
+  var POST_TIMEOUT_MS = 6000;
+  var KIT_ENDPOINT = 'https://app.kit.com/forms/10318648/subscriptions';
 
   function getStoredEmail() {
     try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
@@ -29,17 +33,25 @@
       .join('&');
   }
 
-  // POST to Netlify Forms. Resolves true/false, never rejects, never hangs past the timeout.
-  function postNetlify(data) {
+  // POST to the Kit form. Resolves true/false, never rejects, never hangs past the timeout.
+  // lead: { email, name, resource }. "resource" lands in a Kit custom field of that
+  // name if one exists in the account; Kit ignores it otherwise.
+  function postKit(lead) {
     return new Promise(function (resolve) {
       var done = false;
       var timer = setTimeout(function () { if (!done) { done = true; resolve(false); } }, POST_TIMEOUT_MS);
-      fetch('/', {
+      var data = { email_address: lead.email };
+      if (lead.name) data['fields[first_name]'] = lead.name;
+      if (lead.resource) data['fields[resource]'] = lead.resource;
+      fetch(KIT_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
         body: encode(data)
       }).then(function (res) {
-        if (!done) { done = true; clearTimeout(timer); resolve(res.ok); }
+        return res.json().catch(function () { return {}; }).then(function (json) {
+          var ok = res.ok && (!json.status || json.status === 'success');
+          if (!done) { done = true; clearTimeout(timer); resolve(ok); }
+        });
       }).catch(function () {
         if (!done) { done = true; clearTimeout(timer); resolve(false); }
       });
@@ -84,7 +96,7 @@
         '</div>' +
         '<div class="ec-success-view" hidden>' +
           '<div class="ec-check" aria-hidden="true">✓</div>' +
-          '<p class="ec-success-text">Done. Your download is starting. Check your inbox this week for the first systems email.</p>' +
+          '<p class="ec-success-text">Done. Your download is starting. Check your inbox \u2014 your first systems email is on the way.</p>' +
           '<button type="button" class="ec-submit ec-done">Close</button>' +
         '</div>' +
       '</div>';
@@ -164,18 +176,16 @@
     submitBtn.textContent = 'Sending…';
 
     var job = pending;
-    var data = {
-      'form-name': 'free-resource-download',
-      'bot-field': form.elements['bot-field'].value,
-      name: nameInput.value.trim(),
+    var isBot = !!form.elements['bot-field'].value;
+    var post = isBot ? Promise.resolve(false) : postKit({
       email: email,
+      name: nameInput.value.trim(),
       resource: job.resource
-    };
+    });
 
-    // Store first so a broken form never re-gates them.
-    storeEmail(email);
-
-    postNetlify(data).then(function () {
+    post.then(function (ok) {
+      // One successful capture unlocks every download on the page.
+      if (ok) storeEmail(email);
       // Success or failure: they get the file either way.
       triggerDownload(job.href);
       formView.hidden = true;
@@ -235,14 +245,11 @@
         }
         btn.disabled = true;
         btn.textContent = 'Sending…';
-        var data = {
-          'form-name': f.getAttribute('name'),
-          'bot-field': f.elements['bot-field'] ? f.elements['bot-field'].value : '',
-          name: nameEl ? nameEl.value.trim() : '',
+        if (f.elements['bot-field'] && f.elements['bot-field'].value) return;
+        postKit({
           email: email,
-          source: f.elements['source'] ? f.elements['source'].value : ''
-        };
-        postNetlify(data).then(function (ok) {
+          name: nameEl ? nameEl.value.trim() : ''
+        }).then(function (ok) {
           if (ok) {
             storeEmail(email);
             f.hidden = true;

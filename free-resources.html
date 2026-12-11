@@ -520,9 +520,7 @@
             <p class="ec-signup-sub">The frameworks behind these downloads, one email a week. Built for coaches and facility owners who want the structure written down. No fluff, unsubscribe anytime.</p>
           </div>
           <div>
-            <form class="ec-signup-form" name="newsletter-signup" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-signup-form novalidate>
-              <input type="hidden" name="form-name" value="newsletter-signup" />
-              <input type="hidden" name="source" value="free-resources-pdfs" />
+            <form class="ec-signup-form" data-signup-form novalidate>
               <p class="ec-hp" aria-hidden="true"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
               <label class="ec-sr" for="nl-name-fr">First name (optional)</label>
               <input class="ec-input ec-input-name" id="nl-name-fr" name="name" type="text" placeholder="First name (optional)" autocomplete="given-name" />
@@ -567,14 +565,6 @@
     }
   </script>
 
-  <!-- Static form so Netlify detects "free-resource-download" at deploy time. Submitted via JS from the download modal. -->
-  <form name="free-resource-download" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
-    <input type="hidden" name="form-name" value="free-resource-download" />
-    <input name="bot-field" />
-    <input name="name" />
-    <input name="email" type="email" />
-    <input name="resource" />
-  </form>
 
   <script src="email-capture.js" defer></script>
 </body>
