@@ -596,6 +596,7 @@
       .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
     }
   </style>
+  <link rel="stylesheet" href="email-capture.css" />
 </head>
 <body>
 
@@ -899,6 +900,34 @@
     </div>
   </section>
 
+  <!-- WEEKLY EMAIL -->
+  <section style="padding-top:0;">
+    <div class="container">
+      <!-- EMAIL CAPTURE: weekly systems email -->
+      <div class="ec-signup">
+        <div>
+          <span class="ec-signup-tag">Weekly Systems Email</span>
+          <h2>Get One System Every Week.</h2>
+          <p class="ec-signup-sub">One email a week with a system you can install on your floor: programming, flow, staff, buy-in. No fluff, unsubscribe anytime.</p>
+        </div>
+        <div>
+          <form class="ec-signup-form" name="newsletter-signup" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-signup-form novalidate>
+            <input type="hidden" name="form-name" value="newsletter-signup" />
+            <input type="hidden" name="source" value="home" />
+            <p class="ec-hp" aria-hidden="true"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+            <label class="ec-sr" for="nl-name-home">First name (optional)</label>
+            <input class="ec-input ec-input-name" id="nl-name-home" name="name" type="text" placeholder="First name (optional)" autocomplete="given-name" />
+            <label class="ec-sr" for="nl-email-home">Email</label>
+            <input class="ec-input ec-input-email" id="nl-email-home" name="email" type="email" inputmode="email" placeholder="Email" autocomplete="email" autocapitalize="off" spellcheck="false" required />
+            <p class="ec-error" role="alert"></p>
+            <button type="submit" class="ec-submit">Get the Weekly Email</button>
+          </form>
+          <p class="ec-signup-success" hidden>You’re in. Watch your inbox this week for the first systems email.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- CTA BANNER -->
   <div class="cta-banner">
     <h2>Ready to Install the System?</h2>
@@ -950,5 +979,6 @@
     </div>
   </footer>
 
+  <script src="email-capture.js" defer></script>
 </body>
 </html>

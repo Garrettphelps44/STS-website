@@ -118,6 +118,7 @@
     .footer-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
     @media (max-width: 480px) { .footer-bottom { flex-direction: column; gap: 8px; text-align: center; } }
   </style>
+  <link rel="stylesheet" href="email-capture.css" />
 </head>
 <body>
 
@@ -443,7 +444,7 @@
             <h3>Systems-Driven Strength</h3>
             <p>The complete STS book. Systems mindset, the coaching OS, athlete classification, programming, buy-in, floor operations, and staff SOPs — so coaching gets easier because the structure is written down.</p>
             <span class="pdf-size">134 pages · Free</span>
-            <a href="downloads/systems-driven-strength-sts-branded-edition.pdf" download class="btn-outline">Download →</a>
+            <a href="downloads/systems-driven-strength-sts-branded-edition.pdf" download data-gate-resource="systems-driven-strength-sts-branded-edition" class="btn-outline">Download →</a>
           </div>
           <div class="pdf-card">
             <div class="pdf-thumb">📋<span>PDF</span></div>
@@ -451,7 +452,7 @@
             <h3>The Facility System Install — DIY Field Manual</h3>
             <p>The owner's do-it-yourself field manual. Ten systems, every checklist, every script, every number — start to finish. Work it page by page for fourteen weeks.</p>
             <span class="pdf-size">120 pages · Free</span>
-            <a href="downloads/sts-facility-system-install-diy-field-manual.pdf" download class="btn-outline">Download →</a>
+            <a href="downloads/sts-facility-system-install-diy-field-manual.pdf" download data-gate-resource="sts-facility-system-install-diy-field-manual" class="btn-outline">Download →</a>
           </div>
           <div class="pdf-card">
             <div class="pdf-thumb">🎯<span>PDF</span></div>
@@ -459,7 +460,7 @@
             <h3>The System Driven Exercise Funnel</h3>
             <p>Stop guessing what exercise to pick. The System-Driven Exercise Funnel walks you through 8 steps — from facility constraints to daily structure — so every programming decision has a clear answer.</p>
             <span class="pdf-size">1 page · Free</span>
-            <a href="downloads/the-system-driven-exercise-funnel.pdf" download class="btn-outline">Download →</a>
+            <a href="downloads/the-system-driven-exercise-funnel.pdf" download data-gate-resource="the-system-driven-exercise-funnel" class="btn-outline">Download →</a>
           </div>
           <div class="pdf-card">
             <div class="pdf-thumb">🏛️<span>PDF</span></div>
@@ -467,7 +468,7 @@
             <h3>The Six-Component Strength Department</h3>
             <p>The complete framework for building a strength department that runs on systems — the six components every program needs to operate without you.</p>
             <span class="pdf-size">21 pages · Free</span>
-            <a href="downloads/the-six-component-strength-department.pdf" download class="btn-outline">Download →</a>
+            <a href="downloads/the-six-component-strength-department.pdf" download data-gate-resource="the-six-component-strength-department" class="btn-outline">Download →</a>
           </div>
           <div class="pdf-card">
             <div class="pdf-thumb">⚙️<span>PDF</span></div>
@@ -483,7 +484,7 @@
             <h3>Build Better Programs in Minutes</h3>
             <p>A plug-and-play weekly programming system. Categorize movements by joint position, match them to the right adaptation, and audit your week for gaps — no more random lifts.</p>
             <span class="pdf-size">10 pages · Free</span>
-            <a href="downloads/better-programming-in-minutes.pdf" download class="btn-outline">Download →</a>
+            <a href="downloads/better-programming-in-minutes.pdf" download data-gate-resource="better-programming-in-minutes" class="btn-outline">Download →</a>
           </div>
           <div class="pdf-card">
             <div class="pdf-thumb">🔥<span>PDF</span></div>
@@ -491,7 +492,7 @@
             <h3>Core-4 Prep Guide</h3>
             <p>Fast, effective prep templates built on the Core-4 Movement system. Design daily readiness sessions with purpose and keep balanced coverage across every major movement pattern.</p>
             <span class="pdf-size">8 pages · Free</span>
-            <a href="downloads/core-4-prep.pdf" download class="btn-outline">Download →</a>
+            <a href="downloads/core-4-prep.pdf" download data-gate-resource="core-4-prep" class="btn-outline">Download →</a>
           </div>
           <div class="pdf-card">
             <div class="pdf-thumb">💻<span>PDF</span></div>
@@ -499,7 +500,7 @@
             <h3>Prompt to Live App Guide</h3>
             <p>One prompt, one app, one live link. Turn a facility problem into a working tool — then put it on the internet and run it off a link, without writing a line of code yourself.</p>
             <span class="pdf-size">13 pages · Free</span>
-            <a href="downloads/prompt-to-live-app-guide.pdf" download class="btn-outline">Download →</a>
+            <a href="downloads/prompt-to-live-app-guide.pdf" download data-gate-resource="prompt-to-live-app-guide" class="btn-outline">Download →</a>
           </div>
           <div class="pdf-card">
             <div class="pdf-thumb">🏗️<span>PDF</span></div>
@@ -507,7 +508,30 @@
             <h3>The Department Install</h3>
             <p>The written install manual for a six-component strength department — program build, assessment, floor log, testing, attendance, and reports — built in 90 days without hiring anyone.</p>
             <span class="pdf-size">79 pages · Free</span>
-            <a href="downloads/the-department-install.pdf" download class="btn-outline">Download →</a>
+            <a href="downloads/the-department-install.pdf" download data-gate-resource="the-department-install" class="btn-outline">Download →</a>
+          </div>
+        </div>
+
+        <!-- EMAIL CAPTURE: inline weekly systems email -->
+        <div class="ec-signup" style="margin-top:56px;">
+          <div>
+            <span class="ec-signup-tag">Weekly Systems Email</span>
+            <h2>One System. Every Week.</h2>
+            <p class="ec-signup-sub">The frameworks behind these downloads, one email a week. Built for coaches and facility owners who want the structure written down. No fluff, unsubscribe anytime.</p>
+          </div>
+          <div>
+            <form class="ec-signup-form" name="newsletter-signup" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-signup-form novalidate>
+              <input type="hidden" name="form-name" value="newsletter-signup" />
+              <input type="hidden" name="source" value="free-resources-pdfs" />
+              <p class="ec-hp" aria-hidden="true"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+              <label class="ec-sr" for="nl-name-fr">First name (optional)</label>
+              <input class="ec-input ec-input-name" id="nl-name-fr" name="name" type="text" placeholder="First name (optional)" autocomplete="given-name" />
+              <label class="ec-sr" for="nl-email-fr">Email</label>
+              <input class="ec-input ec-input-email" id="nl-email-fr" name="email" type="email" inputmode="email" placeholder="Email" autocomplete="email" autocapitalize="off" spellcheck="false" required />
+              <p class="ec-error" role="alert"></p>
+              <button type="submit" class="ec-submit">Get the Weekly Email</button>
+            </form>
+            <p class="ec-signup-success" hidden>You’re in. Watch your inbox this week for the first systems email.</p>
           </div>
         </div>
       </div>
@@ -543,5 +567,15 @@
     }
   </script>
 
+  <!-- Static form so Netlify detects "free-resource-download" at deploy time. Submitted via JS from the download modal. -->
+  <form name="free-resource-download" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input type="hidden" name="form-name" value="free-resource-download" />
+    <input name="bot-field" />
+    <input name="name" />
+    <input name="email" type="email" />
+    <input name="resource" />
+  </form>
+
+  <script src="email-capture.js" defer></script>
 </body>
 </html>
