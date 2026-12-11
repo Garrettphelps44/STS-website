@@ -1,68 +1,25 @@
-/* STS email capture — modal + inline signup. Mobile first. */
-:root { --ec-green: #13BE17; --ec-green-dark: #0E9A12; --ec-bg: #0A0A0A; --ec-panel: #111111; --ec-field: #1A1A1A; --ec-border: #2A2A2A; --ec-text: #FFFFFF; --ec-muted: #A8A8A8; --ec-error: #FF6B6B; }
+/* STS email capture. Kit's own form is the pop-up; this file only controls when it shows
+   and styles the inline "get the weekly email" blocks. Mobile first. */
+:root { --ec-green: #13BE17; --ec-green-dark: #0E9A12; --ec-panel: #111111; --ec-border: #2A2A2A; --ec-text: #FFFFFF; --ec-muted: #A8A8A8; }
 
 html.ec-lock, html.ec-lock body { overflow: hidden; }
 
-.ec-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.82); display: flex; align-items: center; justify-content: center; padding: 16px; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: ec-fade .18s ease-out; }
-.ec-overlay[hidden] { display: none; }
-.ec-modal { position: relative; width: 100%; max-width: 460px; max-height: calc(100vh - 32px); overflow-y: auto; background: var(--ec-bg); border: 1px solid var(--ec-border); border-top: 3px solid var(--ec-green); border-radius: 14px; padding: 36px 24px 28px; color: var(--ec-text); font-family: 'Inter', system-ui, sans-serif; box-shadow: 0 24px 60px rgba(0,0,0,.6); animation: ec-rise .22s ease-out; }
-@keyframes ec-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes ec-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .ec-overlay, .ec-modal { animation: none; } }
-
-.ec-close { position: absolute; top: 8px; right: 8px; width: 48px; height: 48px; border: 0; background: transparent; color: var(--ec-muted); font-size: 32px; line-height: 1; cursor: pointer; border-radius: 8px; }
-.ec-close:hover, .ec-close:focus-visible { color: var(--ec-text); background: var(--ec-field); }
-
-.ec-resource { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ec-green); margin: 0 40px 10px 0; }
-.ec-resource:empty { display: none; }
-.ec-title { font-size: 26px; font-weight: 900; line-height: 1.15; letter-spacing: -.01em; margin: 0 40px 12px 0; color: var(--ec-text); }
-.ec-sub { font-size: 16px; line-height: 1.55; color: var(--ec-muted); margin: 0 0 22px; }
-
-.ec-label { display: block; font-size: 15px; font-weight: 700; color: var(--ec-text); margin: 0 0 8px; }
-.ec-label span { font-weight: 500; color: var(--ec-muted); }
-.ec-input { display: block; width: 100%; min-height: 54px; padding: 14px 16px; margin: 0 0 18px; background: var(--ec-field); border: 1.5px solid var(--ec-border); border-radius: 8px; color: var(--ec-text); font: 500 17px/1.3 'Inter', system-ui, sans-serif; -webkit-appearance: none; appearance: none; }
-.ec-input:focus { outline: none; border-color: var(--ec-green); box-shadow: 0 0 0 3px rgba(19,190,23,.25); }
-.ec-input.ec-invalid { border-color: var(--ec-error); margin-bottom: 6px; }
-.ec-error { min-height: 0; margin: 0 0 14px; font-size: 15px; font-weight: 600; color: var(--ec-error); }
-.ec-error:empty { margin: 0; }
-
-.ec-submit { display: block; width: 100%; min-height: 56px; padding: 16px 20px; border: 0; border-radius: 8px; background: var(--ec-green); color: #000; font: 800 17px/1.2 'Inter', system-ui, sans-serif; letter-spacing: .02em; cursor: pointer; transition: background .2s, opacity .2s; }
-.ec-submit:hover { background: var(--ec-green-dark); }
-.ec-submit:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.ec-submit:disabled { opacity: .6; cursor: wait; }
-
-.ec-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
-
-.ec-success-view { text-align: center; padding: 12px 0 4px; }
-.ec-success-view[hidden] { display: none; }
-.ec-check { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 50%; background: var(--ec-green); color: #000; font-size: 34px; font-weight: 900; line-height: 64px; }
-.ec-success-text { font-size: 19px; font-weight: 700; line-height: 1.5; color: var(--ec-text); margin: 0 0 24px; }
-
-@media (min-width: 560px) {
-  .ec-modal { padding: 44px 40px 36px; }
-  .ec-title { font-size: 30px; }
-}
+/* Kit's own timed pop-up never appears by itself: only after a visitor click. */
+body:not(.ec-kit-open) .formkit-overlay { display: none !important; }
+body.ec-kit-open .formkit-overlay { z-index: 2147483000; }
 
 /* ---------- Inline signup block ---------- */
 .ec-signup { background: var(--ec-panel); border: 1px solid var(--ec-border); border-left: 4px solid var(--ec-green); border-radius: 14px; padding: 32px 22px; color: var(--ec-text); font-family: 'Inter', system-ui, sans-serif; }
 .ec-signup-tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ec-green); margin-bottom: 12px; }
 .ec-signup h2, .ec-signup h3 { font-size: clamp(24px, 4vw, 34px); font-weight: 900; line-height: 1.15; letter-spacing: -.01em; margin: 0 0 12px; color: var(--ec-text); }
 .ec-signup p.ec-signup-sub { font-size: 16px; line-height: 1.6; color: var(--ec-muted); margin: 0 0 22px; max-width: 560px; }
-.ec-signup-form .ec-input { margin-bottom: 12px; }
-.ec-signup-form .ec-error:not(:empty) { margin: -4px 0 12px; }
+.ec-signup-btn { display: block; width: 100%; min-height: 56px; padding: 16px 20px; border: 0; border-radius: 8px; background: var(--ec-green); color: #000; font: 800 17px/1.2 'Inter', system-ui, sans-serif; letter-spacing: .02em; cursor: pointer; transition: background .2s; }
+.ec-signup-btn:hover { background: var(--ec-green-dark); }
+.ec-signup-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.ec-signup-btn[hidden], .ec-signup-success[hidden] { display: none; }
 .ec-signup-success { font-size: 18px; font-weight: 700; color: var(--ec-green); margin: 0; }
-.ec-signup-success[hidden], .ec-signup-form[hidden] { display: none; }
 
 @media (min-width: 760px) {
   .ec-signup { padding: 44px 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
   .ec-signup p.ec-signup-sub { margin-bottom: 0; }
-  .ec-signup-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-  .ec-signup-form .ec-input-email, .ec-signup-form .ec-error, .ec-signup-form .ec-submit { grid-column: 1 / -1; }
-  .ec-signup-form .ec-input-name { grid-column: 1 / -1; }
 }
-
-/* Visually hidden labels for inline form */
-.ec-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-
-.ec-guard-text { font-size: 17px; font-weight: 700; line-height: 1.5; color: var(--ec-text); margin: 0 0 16px; }
-.ec-guard-view[hidden] { display: none; }
