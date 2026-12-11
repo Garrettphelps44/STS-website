@@ -63,3 +63,6 @@ html.ec-lock, html.ec-lock body { overflow: hidden; }
 
 /* Visually hidden labels for inline form */
 .ec-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+.ec-guard-text { font-size: 17px; font-weight: 700; line-height: 1.5; color: var(--ec-text); margin: 0 0 16px; }
+.ec-guard-view[hidden] { display: none; }

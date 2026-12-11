@@ -61,13 +61,15 @@
   }
   if (document.querySelector('a[data-gate-resource], form[data-signup-form]')) kitVisit();
 
-  // POST to the Kit form. Resolves true/false, never rejects, never hangs past the timeout.
+  // POST to the Kit form. Resolves { ok, guardUrl }, never rejects, never hangs past the timeout.
+  // Kit answers "quarantined" when it wants a quick security check before it saves the signup;
+  // guardUrl is the Kit page that shows that check.
   // lead: { email, name, resource }. "resource" lands in a Kit custom field of that
   // name if one exists in the account; Kit ignores it otherwise.
   function postKit(lead) {
     return new Promise(function (resolve) {
       var done = false;
-      var timer = setTimeout(function () { if (!done) { done = true; resolve(false); } }, POST_TIMEOUT_MS);
+      var timer = setTimeout(function () { if (!done) { done = true; resolve({ ok: false }); } }, POST_TIMEOUT_MS);
       // Mirror what Kit's own embed (ck.5.js) sends so the signup is treated as a normal form submit.
       var data = {
         email_address: lead.email,
@@ -86,13 +88,38 @@
         body: encode(data)
       }).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (json) {
-          var ok = res.ok && (!json.status || json.status === 'success');
-          if (!done) { done = true; clearTimeout(timer); resolve(ok); }
+          var out = { ok: res.ok && json.status === 'success' };
+          if (res.ok && json.status === 'quarantined' && json.url) out.guardUrl = json.url;
+          if (!done) { done = true; clearTimeout(timer); resolve(out); }
         });
       }).catch(function () {
-        if (!done) { done = true; clearTimeout(timer); resolve(false); }
+        if (!done) { done = true; clearTimeout(timer); resolve({ ok: false }); }
       });
     });
+  }
+
+  // Show Kit's own security check in an iframe and call done(confirmed) when it finishes (or gives up).
+  function showGuard(container, url, done) {
+    var frame = document.createElement('iframe');
+    frame.src = url;
+    frame.title = 'Security check';
+    frame.style.cssText = 'width:100%;height:0;border:0;display:block;background:#fff;border-radius:8px;';
+    var finished = false;
+    function finish(ok) {
+      if (finished) return; finished = true;
+      window.removeEventListener('message', onMsg);
+      frame.remove();
+      done(ok);
+    }
+    function onMsg(e) {
+      var d = e.data || {};
+      if (d.name === 'ckjs:guard:size') { frame.style.height = d.height + 'px'; }
+      else if (d.name === 'ckjs:guard:confirmed') { finish(true); }
+    }
+    window.addEventListener('message', onMsg);
+    setTimeout(function () { if (!finished && frame.offsetHeight < 10) finish(false); }, 10000);
+    container.appendChild(frame);
+    return frame;
   }
 
   function triggerDownload(href) {
@@ -108,7 +135,7 @@
 
   /* ---------- Modal ---------- */
 
-  var modal, form, nameInput, emailInput, errorEl, submitBtn, formView, successView, lastFocus, pending;
+  var modal, form, nameInput, emailInput, errorEl, submitBtn, formView, successView, guardView, guardBox, lastFocus, pending;
 
   function buildModal() {
     modal = document.createElement('div');
@@ -131,6 +158,10 @@
             '<button type="submit" class="ec-submit">Send Me the Download</button>' +
           '</form>' +
         '</div>' +
+        '<div class="ec-guard-view" hidden>' +
+          '<p class="ec-guard-text">One quick security check and your signup is done. Your download is already starting.</p>' +
+          '<div class="ec-guard-box"></div>' +
+        '</div>' +
         '<div class="ec-success-view" hidden>' +
           '<div class="ec-check" aria-hidden="true">✓</div>' +
           '<p class="ec-success-text">Done. Your download is starting. Check your inbox \u2014 your first systems email is on the way.</p>' +
@@ -146,6 +177,8 @@
     submitBtn = modal.querySelector('.ec-form .ec-submit');
     formView = modal.querySelector('.ec-form-view');
     successView = modal.querySelector('.ec-success-view');
+    guardView = modal.querySelector('.ec-guard-view');
+    guardBox = modal.querySelector('.ec-guard-box');
 
     modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
     modal.querySelector('.ec-close').addEventListener('click', closeModal);
@@ -186,6 +219,8 @@
     submitBtn.textContent = 'Send Me the Download';
     formView.hidden = false;
     successView.hidden = true;
+    guardView.hidden = true;
+    guardBox.innerHTML = '';
     modal.querySelector('.ec-resource').textContent = title || '';
     modal.removeAttribute('hidden');
     document.documentElement.classList.add('ec-lock');
@@ -214,20 +249,34 @@
 
     var job = pending;
     var isBot = !!form.elements['bot-field'].value;
-    var post = isBot ? Promise.resolve(false) : postKit({
+    var post = isBot ? Promise.resolve({ ok: false }) : postKit({
       email: email,
       name: nameInput.value.trim(),
       resource: job.resource
     });
 
-    post.then(function (ok) {
-      // One successful capture unlocks every download on the page.
-      if (ok) storeEmail(email);
+    post.then(function (r) {
       // Success or failure: they get the file either way.
       triggerDownload(job.href);
       formView.hidden = true;
-      successView.hidden = false;
-      modal.querySelector('.ec-done').focus();
+      if (r.ok) {
+        // One successful capture unlocks every download on the page.
+        storeEmail(email);
+        successView.hidden = false;
+        modal.querySelector('.ec-done').focus();
+      } else if (r.guardUrl) {
+        // Kit wants a quick security check before it saves the signup.
+        guardView.hidden = false;
+        showGuard(guardBox, r.guardUrl, function (confirmed) {
+          if (confirmed) storeEmail(email);
+          guardView.hidden = true;
+          successView.hidden = false;
+          modal.querySelector('.ec-done').focus();
+        });
+      } else {
+        successView.hidden = false;
+        modal.querySelector('.ec-done').focus();
+      }
     });
   }
 
@@ -286,11 +335,27 @@
         postKit({
           email: email,
           name: nameEl ? nameEl.value.trim() : ''
-        }).then(function (ok) {
-          if (ok) {
+        }).then(function (r) {
+          if (r.ok) {
             storeEmail(email);
             f.hidden = true;
             if (success) success.hidden = false;
+          } else if (r.guardUrl) {
+            f.hidden = true;
+            var box = document.createElement('div');
+            var note = document.createElement('p');
+            note.className = 'ec-signup-sub';
+            note.textContent = 'One quick security check and you\u2019re in:';
+            box.appendChild(note);
+            wrap.appendChild(box);
+            showGuard(box, r.guardUrl, function (confirmed) {
+              if (confirmed) storeEmail(email);
+              box.remove();
+              if (success) {
+                success.hidden = false;
+                if (!confirmed) success.textContent = 'Thanks. If you don\u2019t see an email soon, try again.';
+              }
+            });
           } else {
             btn.disabled = false;
             btn.textContent = btnLabel;
