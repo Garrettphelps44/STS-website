@@ -40,12 +40,19 @@
     return new Promise(function (resolve) {
       var done = false;
       var timer = setTimeout(function () { if (!done) { done = true; resolve(false); } }, POST_TIMEOUT_MS);
-      var data = { email_address: lead.email };
+      // Mirror what Kit's own embed (ck.5.js) sends so the signup is treated as a normal form submit.
+      var data = {
+        email_address: lead.email,
+        referrer: document.referrer || '',
+        host: document.location.href,
+        search: document.location.search,
+        ckjs_version: '6'
+      };
       if (lead.name) data['fields[first_name]'] = lead.name;
       if (lead.resource) data['fields[resource]'] = lead.resource;
       fetch(KIT_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json', 'X-CKJS-Version': '6' },
         body: encode(data)
       }).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (json) {
